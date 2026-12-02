@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SEARLOOK - เซรั่มบำรุงผมเนื้อใส 8 สูตร</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <div id="mouse-leaf" class="mouse-leaf" aria-hidden="true"></div>
+
+    <!-- แถบเมนูด้านบน -->
+    <header>
+        <div class="logo">SEARLOOK</div>
+        <nav class="site-nav" aria-label="เมนูหลัก">
+            <a href="#home">หน้าแรก</a>
+            <a href="#benefits">จุดเด่น</a>
+            <a href="#products">เลือกสูตร</a>
+            <a href="#offer">โปรโมชั่น</a>
+        </nav>
+        <div class="nav-actions">
+            <button class="admin-btn" onclick="openAdminModal()">⚙️ ระบบแอดมิน</button>
+            <div class="cart-btn" onclick="toggleCart()">
+                🛒 ตะกร้า (<span id="cart-count">0</span>)
+            </div>
+        </div>
+    </header>
+
+    <!-- ส่วนแบนเนอร์หลัก -->
+    <section class="hero" id="home">
+        <span class="hero-eyebrow">BOTANICAL HAIR RITUAL · SEARLOOK</span>
+        <h1>SEARLOOK HAIR SERUM</h1>
+        <p>พลังสารสกัดจากธรรมชาติ ดูแลเส้นผมให้นุ่มสลวย เปล่งประกายสุขภาพดี ด้วยเซรั่ม 8 สูตรที่ใช่สำหรับคุณ</p>
+        <div class="hero-benefits" id="benefits">
+            <span>🌿 สารสกัดจากธรรมชาติ</span>
+            <span>💧 เนื้อบางเบา ซึมไว</span>
+            <span>✨ หอมละมุน ใช้ได้ทุกวัน</span>
+        </div>
+        <div class="promo-banner" id="offer">
+            <div class="promo-copy">
+                <span class="promo-kicker">สิทธิพิเศษลูกค้าใหม่ · LIMITED OFFER</span>
+                <strong>ซื้อ 1 แถม 1 รับเซ็ตดูแลผมครบชุด</strong>
+                <p>ขวดใหญ่ 150 ml + ขวดเล็ก 50 ml ฟรี + หวี 2 อัน</p>
+                <span class="promo-price">เพียง 199฿ <small>พร้อมส่วนลดลูกค้าใหม่ 39%</small></span>
+            </div>
+            <button class="hero-cta" onclick="toggleCart()">เลือกสูตรรับโปร <span>↗</span></button>
+        </div>
+    </section>
+
+    <!-- แสดงรายการสินค้า -->
+    <main class="container" id="products">
+        <h2>เลือกสูตรเซรั่มที่ตรงกับปัญหาผมของคุณ</h2>
+        <div class="product-grid" id="product-list">
+            <!-- รายการสินค้าจะถูกสร้างจากไฟล์ script.js -->
+        </div>
+    </main>
+
+    <!-- หน้าต่างตะกร้าสินค้า (Cart Drawer) -->
+    <div id="cart-modal" class="modal-overlay">
+        <div class="cart-drawer">
+            <div class="drawer-header">
+                <h3>🛒 ตะกร้าสินค้า SEARLOOK</h3>
+                <button class="close-btn" onclick="toggleCart()">✖</button>
+            </div>
+
+            <div class="customer-type">
+                <label><strong>สถานะลูกค้า:</strong></label>
+                <select id="customer-status" onchange="calculateTotal()">
+                    <option value="new">ลูกค้าใหม่ (รับส่วนลด 39% + สิทธิ์โปรโมชั่น 1 แถม 1)</option>
+                    <option value="regular">ลูกค้าประจำ (ค่าจัดส่ง 45 บาท)</option>
+                </select>
+            </div>
+
+            <!-- กล่องกดรับโปรโมชั่นลูกค้าใหม่ 1 แถม 1 -->
+            <div id="new-promo-box" class="promo-box">
+                <p><strong>🌿 เซ็ตธรรมชาติ 1 แถม 1 (199฿)</strong></p>
+                <small>รับขวดใหญ่ 150 ml + ขวดเล็ก 50 ml ฟรี พร้อมหวี 2 อัน</small>
+                <div class="promo-selects">
+                    <select id="promo-large-select"></select>
+                    <select id="promo-small-select"></select>
+                </div>
+                <button class="promo-add-btn" onclick="addNewCustomerPromo()">+ เพิ่มชุดโปร 1 แถม 1 ลงตะกร้า</button>
+            </div>
+
+            <div id="cart-items" class="cart-items"></div>
+
+            <!-- คูปองส่วนลด -->
+            <div class="coupon-box">
+                <input type="text" id="coupon-code" placeholder="กรอกโค้ดส่วนลด (เช่น SEARLOOK30)">
+                <button onclick="applyCoupon()">ใช้คูปอง</button>
+            </div>
+            <p id="coupon-msg" class="coupon-msg"></p>
+
+            <!-- ฟอร์มข้อมูลจัดส่ง -->
+            <div class="shipping-form">
+                <h4>ข้อมูลสำหรับจัดส่ง</h4>
+                <input type="text" id="cust-name" placeholder="ชื่อ-นามสกุล ผู้รับ">
+                <input type="tel" id="cust-phone" placeholder="เบอร์โทรศัพท์ติดต่อ">
+                <textarea id="cust-address" rows="2" placeholder="ที่อยู่จัดส่ง (บ้านเลขที่, ตำบล, อำเภอ, จังหวัด, รหัสไปรษณีย์)"></textarea>
+            </div>
+
+            <!-- สรุปยอดเงิน -->
+            <div class="summary">
+                <div class="summary-row">
+                    <span>ยอดรวมสินค้า:</span>
+                    <span id="subtotal">0 บาท</span>
+                </div>
+                <div class="summary-row discount" id="new-discount-row" style="display:none;">
+                    <span>ส่วนลดลูกค้าใหม่ (39%):</span>
+                    <span id="new-discount">-0 บาท</span>
+                </div>
+                <div class="summary-row discount" id="coupon-discount-row" style="display:none;">
+                    <span>ส่วนลดคูปอง (30 บาท):</span>
+                    <span id="coupon-discount">-30 บาท</span>
+                </div>
+                <div class="summary-row">
+                    <span>ค่าจัดส่ง:</span>
+                    <span id="shipping-cost">0 บาท</span>
+                </div>
+                <div class="summary-row total">
+                    <span>ยอดชำระสุทธิ:</span>
+                    <span id="final-total">0 บาท</span>
+                </div>
+            </div>
+
+            <button class="checkout-btn" onclick="checkout()">ยืนยันการสั่งซื้อ</button>
+        </div>
+    </div>
+
+    <!-- หน้าต่างระบบแอดมิน (Admin Modal) -->
+    <div id="admin-modal" class="modal-overlay">
+        <div class="admin-panel">
+            <div class="drawer-header">
+                <h3>⚙️ ระบบจัดการหลังบ้าน (SEARLOOK Admin)</h3>
+                <button class="close-btn" onclick="closeAdminModal()">✖</button>
+            </div>
+
+            <!-- หน้าล็อกอินแอดมิน -->
+            <div id="admin-login-section" class="admin-login">
+                <p>กรุณากรอกรหัสผ่านผู้ดูแลระบบ</p>
+                <input type="password" id="admin-password" placeholder="รหัสผ่านแอดมิน">
+                <button onclick="loginAdmin()">เข้าสู่ระบบ</button>
+            </div>
+
+            <!-- เนื้อหาหลังล็อกอินแอดมิน -->
+            <div id="admin-dashboard" style="display:none;">
+                <div class="admin-tabs">
+                    <button class="tab-btn active" onclick="switchAdminTab('orders')">📦 รายการสั่งซื้อ (<span id="order-count">0</span>)</button>
+                    <button class="tab-btn" onclick="switchAdminTab('products')">🧴 จัดการสินค้า & สต็อก</button>
+                </div>
+
+                <!-- แท็บจัดการคำสั่งซื้อ -->
+                <div id="tab-orders" class="admin-tab-content">
+                    <div id="admin-order-list"></div>
+                </div>
+
+                <!-- แท็บจัดการสินค้า -->
+                <div id="tab-products" class="admin-tab-content" style="display:none;">
+                    <div id="admin-product-list"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="image-viewer" class="image-viewer" role="dialog" aria-modal="true" aria-label="ดูรูปสินค้า">
+        <button id="image-viewer-close" class="image-viewer-close" type="button" aria-label="ปิดรูป">✕</button>
+        <figure class="image-viewer-figure">
+            <img id="image-viewer-img" src="" alt="">
+            <figcaption id="image-viewer-caption"></figcaption>
+        </figure>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
